@@ -4,7 +4,7 @@
 
 AccessDoc is an AI-powered document accessibility engine that converts PDFs, DOCX files, images, and raw text into natural-sounding voice narrations. Built with intelligent OCR, context-aware AI text classification, and high-quality voice synthesis, it makes every document universally accessible and easy to digest.
 
-![Upload Zone Preview](./.github/preview.png) *(Add a screenshot here)*
+![Upload Zone Preview](./.github/preview.png)
 
 ---
 
