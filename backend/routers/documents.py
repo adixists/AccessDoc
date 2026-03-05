@@ -21,17 +21,26 @@ from config import settings
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 
-ALLOWED_EXTENSIONS = {".pdf", ".docx", ".doc", ".txt", ".png", ".jpg", ".jpeg", ".tiff", ".bmp"}
+ALLOWED_EXTENSIONS = {
+    ".pdf", ".docx", ".doc", ".txt",
+    ".png", ".jpg", ".jpeg", ".tiff", ".bmp",
+    ".xlsx", ".xls",
+    ".pptx", ".ppt",
+}
 FILE_TYPE_MAP = {
     ".pdf": "pdf",
     ".docx": "docx",
     ".doc": "docx",
-    ".txt": "pdf",      # treat as plain text (pdfplumber handles it)
+    ".txt": "txt",
     ".png": "image",
     ".jpg": "image",
     ".jpeg": "image",
     ".tiff": "image",
     ".bmp": "image",
+    ".xlsx": "xlsx",
+    ".xls": "xlsx",
+    ".pptx": "pptx",
+    ".ppt": "pptx",
 }
 
 

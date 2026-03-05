@@ -53,9 +53,9 @@ def _call_murf_api(
         "api-key": settings.MURF_API_KEY,
     }
 
-    # Murf rate: 0-200, where 100 = normal speed (1.0x)
-    # speed 0.8 → rate 80, speed 1.3 → rate 130
-    rate = max(0, min(200, int(speed * 100)))
+    # MURF rate range: -50 to +50, where 0 = normal speed (1.0x)
+    # speed 0.8 → rate -20, speed 1.0 → rate 0, speed 1.3 → rate +30
+    rate = max(-50, min(50, int((speed - 1.0) * 100)))
 
     payload = {
         "voiceId": voice_id,
@@ -80,17 +80,25 @@ def _call_murf_api(
 
     data = resp.json()
 
-    # MURF v1 returns audioFile URL (try multiple possible field names)
+    # MURF v1 returns audioFile URL
     audio_url = (
         data.get("audioFile")
         or data.get("audio_file")
         or data.get("audioUrl")
         or data.get("url")
     )
-    duration_ms = int(
-        data.get("audioDurationInSeconds", 0)
-        or data.get("duration", 0)
-    ) * 1000
+    # MURF returns audioLengthInSeconds as a float
+    raw_duration = (
+        data.get("audioLengthInSeconds")
+        or data.get("audioDurationInSeconds")
+        or data.get("audio_duration_in_seconds")
+        or data.get("duration")
+        or 0
+    )
+    try:
+        duration_ms = int(float(raw_duration) * 1000)
+    except (TypeError, ValueError):
+        duration_ms = 0
 
     if not audio_url:
         raise ValueError(f"MURF returned no audio URL. Response keys: {list(data.keys())}")

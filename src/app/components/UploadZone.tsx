@@ -18,8 +18,10 @@ const PIPELINE_STAGES = [
 const FILE_TYPE_BADGES = [
   { label: "PDF", color: "#EF4444" },
   { label: "DOCX", color: "#3B82F6" },
-  { label: "TXT", color: "#10B981" },
+  { label: "XLSX", color: "#10B981" },
   { label: "PPTX", color: "#F59E0B" },
+  { label: "TXT", color: "#8B5CF6" },
+  { label: "IMG", color: "#06B6D4" },
 ];
 
 // Map backend status string → active stage index
@@ -220,7 +222,7 @@ export function UploadZone({ onDocumentReady }: Props) {
                     animate={{ boxShadow: ["inset 0 0 0px rgba(124,58,237,0)", "inset 0 0 40px rgba(124,58,237,0.1)", "inset 0 0 0px rgba(124,58,237,0)"] }}
                     transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} />
                   <input id="file-upload" type="file" className="hidden"
-                    accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg" onChange={handleFileInput} />
+                    accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.tiff,.bmp,.xlsx,.xls,.pptx,.ppt" onChange={handleFileInput} />
 
                   <motion.div animate={dragging ? { scale: 1.1 } : { scale: 1 }} transition={{ duration: 0.3 }} className="flex flex-col items-center gap-5">
                     <motion.div className="w-20 h-20 rounded-2xl flex items-center justify-center"

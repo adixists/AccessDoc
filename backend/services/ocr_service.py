@@ -23,8 +23,14 @@ def extract_text(file_path: str, file_type: str) -> str:
         return _extract_pdf(file_path)
     elif file_type == "docx":
         return _extract_docx(file_path)
+    elif file_type == "txt":
+        return _extract_txt(file_path)
     elif file_type in ("image", "png", "jpg", "jpeg", "tiff", "bmp"):
         return _extract_image(file_path)
+    elif file_type == "xlsx":
+        return _extract_xlsx(file_path)
+    elif file_type == "pptx":
+        return _extract_pptx(file_path)
     else:
         raise ValueError(f"Unsupported file type: {file_type}")
 
@@ -77,9 +83,73 @@ def _extract_docx(path: str) -> str:
         for para in doc.paragraphs:
             if para.text.strip():
                 parts.append(para.text.strip())
+        # Also extract text from tables
+        for table in doc.tables:
+            for row in table.rows:
+                row_text = " | ".join(cell.text.strip() for cell in row.cells if cell.text.strip())
+                if row_text:
+                    parts.append(row_text)
         return "\n\n".join(parts)
     except Exception as e:
         raise RuntimeError(f"DOCX extraction failed: {e}")
+
+
+def _extract_txt(path: str) -> str:
+    """Extract text from a plain .txt file."""
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            return f.read().strip()
+    except Exception as e:
+        raise RuntimeError(f"TXT extraction failed: {e}")
+
+
+def _extract_xlsx(path: str) -> str:
+    """Extract text from Excel (.xlsx/.xls) files using openpyxl."""
+    try:
+        import openpyxl
+        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+        parts = []
+        for sheet_name in wb.sheetnames:
+            ws = wb[sheet_name]
+            parts.append(f"[Sheet: {sheet_name}]")
+            for row in ws.iter_rows():
+                row_vals = []
+                for cell in row:
+                    val = cell.value
+                    if val is not None and str(val).strip():
+                        row_vals.append(str(val).strip())
+                if row_vals:
+                    parts.append(" | ".join(row_vals))
+        wb.close()
+        return "\n\n".join(parts)
+    except ImportError:
+        raise RuntimeError("openpyxl is not installed. Run: pip install openpyxl")
+    except Exception as e:
+        raise RuntimeError(f"XLSX extraction failed: {e}")
+
+
+def _extract_pptx(path: str) -> str:
+    """Extract text from PowerPoint (.pptx/.ppt) files using python-pptx."""
+    try:
+        from pptx import Presentation
+        prs = Presentation(path)
+        parts = []
+        for slide_num, slide in enumerate(prs.slides, 1):
+            slide_texts = []
+            for shape in slide.shapes:
+                if shape.has_text_frame:
+                    for para in shape.text_frame.paragraphs:
+                        text = para.text.strip()
+                        if text:
+                            slide_texts.append(text)
+            if slide_texts:
+                parts.append(f"[Slide {slide_num}]")
+                parts.extend(slide_texts)
+        return "\n\n".join(parts)
+    except ImportError:
+        raise RuntimeError("python-pptx is not installed. Run: pip install python-pptx")
+    except Exception as e:
+        raise RuntimeError(f"PPTX extraction failed: {e}")
 
 
 def _extract_image(path: str) -> str:

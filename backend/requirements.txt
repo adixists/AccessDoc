@@ -13,9 +13,12 @@ python-docx>=1.1.0            # DOCX parsing
 pytesseract>=0.3.10           # Image OCR (requires Tesseract binary)
 Pillow>=10.0.0                # Image handling
 PyPDF2>=3.0.1                 # PDF fallback parser
+openpyxl>=3.1.0               # Excel (.xlsx) parsing
+python-pptx>=0.6.23           # PowerPoint (.pptx) parsing
 
 # ── AI Classifier (optional — falls back to rule-based) ────────
 openai>=1.30.0
+groq>=0.9.0                   # Groq LLM API for classification
 
 # ── Audio processing ───────────────────────────────────────────
 pydub>=0.25.1                 # Audio concat (requires FFmpeg binary)
